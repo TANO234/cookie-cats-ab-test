@@ -86,3 +86,56 @@ for metric, r in results.items():
           f"[{r['ci'][0] * 100:+.3f}, {r['ci'][1] * 100:+.3f}] percentage points")
     print(f"  z = {r['z']:.3f}, p = {r['p_value']:.4f}")
     print("  Significant at 5%" if r["p_value"] < ALPHA else "  Not significant at 5%")
+
+# ---------------------------------------------------------------
+# 4. Game rounds: outliers, with/without comparison, Mann-Whitney U
+# ---------------------------------------------------------------
+heading("4. GAME ROUNDS (sum_gamerounds)")
+
+# IQR rule: an extreme outlier is above Q3 + 3 * IQR
+q1, q3 = df["sum_gamerounds"].quantile([0.25, 0.75])
+upper_limit = q3 + 3 * (q3 - q1)
+is_outlier = df["sum_gamerounds"] > upper_limit
+print(f"Q1 = {q1:.0f}, Q3 = {q3:.0f}, extreme outlier limit = {upper_limit:.0f} rounds")
+print(f"Outliers flagged: {is_outlier.sum():,} ({is_outlier.mean():.2%} of players)")
+print(f"Largest value: {df['sum_gamerounds'].max():,}; "
+      f"next largest: {df['sum_gamerounds'].nlargest(2).iloc[1]:,}")
+print(f"Players with 0 rounds: {(df['sum_gamerounds'] == 0).sum():,} "
+      f"({(df['sum_gamerounds'] == 0).mean():.2%})")
+
+
+def compare_rounds(data, label):
+    """Print mean/median per group and run a Mann-Whitney U test."""
+    a = data.loc[data["version"] == CONTROL, "sum_gamerounds"]
+    b = data.loc[data["version"] == TREATMENT, "sum_gamerounds"]
+    u, p = stats.mannwhitneyu(a, b, alternative="two-sided")
+    print(f"\n{label} (n = {len(data):,})")
+    print(f"  {CONTROL}: mean {a.mean():.2f}, median {a.median():.0f}")
+    print(f"  {TREATMENT}: mean {b.mean():.2f}, median {b.median():.0f}")
+    print(f"  Mann-Whitney U = {u:,.0f}, p = {p:.4f}")
+
+
+compare_rounds(df, "All players")
+compare_rounds(df[~is_outlier], "Without extreme outliers")
+
+# ---------------------------------------------------------------
+# 5. Power analysis: players needed per group to detect the observed
+#    difference with 80% power at the 5% significance level
+# ---------------------------------------------------------------
+heading("5. POWER ANALYSIS (80% power, 5% significance)")
+Z_POWER = stats.norm.ppf(0.80)  # about 0.84
+
+
+def sample_size_per_group(p1, p2):
+    """Standard sample size formula for comparing two proportions."""
+    p_bar = (p1 + p2) / 2
+    top = (Z_CRIT * np.sqrt(2 * p_bar * (1 - p_bar))
+           + Z_POWER * np.sqrt(p1 * (1 - p1) + p2 * (1 - p2))) ** 2
+    return top / (p1 - p2) ** 2
+
+
+for metric, r in results.items():
+    needed = sample_size_per_group(r["p1"], r["p2"])
+    print(f"{metric}: observed difference {r['diff'] * 100:+.3f} pp "
+          f"-> about {np.ceil(needed):,.0f} players per group "
+          f"(we had {len(control):,} and {len(treatment):,})")
