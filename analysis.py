@@ -172,7 +172,7 @@ fig, ax = plt.subplots(figsize=(8, 4))
 for group, color in [(CONTROL, "#4C72B0"), (TREATMENT, "#DD8452")]:
     ax.hist(shown.loc[shown["version"] == group, "sum_gamerounds"],
             bins=bins, alpha=0.6, label=group, color=color)
-ax.set_xlabel("Game rounds played in first 14 days")
+ax.set_xlabel("Game rounds played (sum_gamerounds)")
 ax.set_ylabel("Number of players")
 ax.set_title(f"Game rounds by version (display clipped at 99th percentile = {clip_at:.0f})")
 ax.legend()
