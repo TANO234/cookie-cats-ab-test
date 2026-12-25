@@ -139,3 +139,43 @@ for metric, r in results.items():
     print(f"{metric}: observed difference {r['diff'] * 100:+.3f} pp "
           f"-> about {np.ceil(needed):,.0f} players per group "
           f"(we had {len(control):,} and {len(treatment):,})")
+
+# ---------------------------------------------------------------
+# 6. Charts
+# ---------------------------------------------------------------
+heading("6. CHARTS")
+
+# Chart 1: retention by version, with 95% error bars
+fig, axes = plt.subplots(1, 2, figsize=(9, 4))
+for ax, metric in zip(axes, ["retention_1", "retention_7"]):
+    rates, errors = [], []
+    for group in (control, treatment):
+        p = group[metric].mean()
+        se = np.sqrt(p * (1 - p) / len(group))  # standard error of one proportion
+        rates.append(p * 100)
+        errors.append(Z_CRIT * se * 100)         # half-width of the 95% CI
+    ax.bar([CONTROL, TREATMENT], rates, yerr=errors, capsize=6,
+           color=["#4C72B0", "#DD8452"])
+    ax.set_title(metric.replace("_", " "))
+    ax.set_ylabel("Retention rate (%)")
+    ax.set_ylim(0, max(rates) * 1.25)
+fig.suptitle("Retention by version (error bars = 95% CI)")
+fig.tight_layout()
+fig.savefig("retention_by_version.png", dpi=150)
+print("Saved retention_by_version.png")
+
+# Chart 2: distribution of game rounds. Top 1% is clipped for display only.
+clip_at = df["sum_gamerounds"].quantile(0.99)
+shown = df[df["sum_gamerounds"] <= clip_at]
+bins = np.linspace(0, clip_at, 41)
+fig, ax = plt.subplots(figsize=(8, 4))
+for group, color in [(CONTROL, "#4C72B0"), (TREATMENT, "#DD8452")]:
+    ax.hist(shown.loc[shown["version"] == group, "sum_gamerounds"],
+            bins=bins, alpha=0.6, label=group, color=color)
+ax.set_xlabel("Game rounds played in first 14 days")
+ax.set_ylabel("Number of players")
+ax.set_title(f"Game rounds by version (display clipped at 99th percentile = {clip_at:.0f})")
+ax.legend()
+fig.tight_layout()
+fig.savefig("gamerounds_distribution.png", dpi=150)
+print("Saved gamerounds_distribution.png")

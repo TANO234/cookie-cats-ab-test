@@ -1,0 +1,68 @@
+
+============================================================
+1. DATA QUALITY
+============================================================
+Rows: 90,189
+Missing values (total): 0
+Duplicate userids: 0
+Group sizes:
+version
+gate_40    45489
+gate_30    44700
+
+============================================================
+2. SAMPLE RATIO MISMATCH CHECK
+============================================================
+Observed: gate_30=44,700, gate_40=45,489
+Chi-square = 6.902, p = 0.0086
+WARNING: sample ratio mismatch. The groups are not a clean 50/50 split.
+
+============================================================
+3. TWO-PROPORTION Z-TEST (treatment minus control)
+============================================================
+
+retention_1
+  gate_30: 44.8188%   gate_40: 44.2283%
+  Absolute difference: -0.591 percentage points
+  Relative difference: -1.32%
+  95% CI for absolute difference: [-1.239, +0.058] percentage points
+  z = -1.784, p = 0.0744
+  Not significant at 5%
+
+retention_7
+  gate_30: 19.0201%   gate_40: 18.2000%
+  Absolute difference: -0.820 percentage points
+  Relative difference: -4.31%
+  95% CI for absolute difference: [-1.328, -0.312] percentage points
+  z = -3.164, p = 0.0016
+  Significant at 5%
+
+============================================================
+4. GAME ROUNDS (sum_gamerounds)
+============================================================
+Q1 = 5, Q3 = 51, extreme outlier limit = 189 rounds
+Outliers flagged: 5,704 (6.32% of players)
+Largest value: 49,854; next largest: 2,961
+Players with 0 rounds: 3,994 (4.43%)
+
+All players (n = 90,189)
+  gate_30: mean 52.46, median 17
+  gate_40: mean 51.30, median 16
+  Mann-Whitney U = 1,024,331,250, p = 0.0502
+
+Without extreme outliers (n = 84,485)
+  gate_30: mean 30.67, median 15
+  gate_40: mean 30.71, median 14
+  Mann-Whitney U = 898,917,508, p = 0.0557
+
+============================================================
+5. POWER ANALYSIS (80% power, 5% significance)
+============================================================
+retention_1: observed difference -0.591 pp -> about 111,191 players per group (we had 44,700 and 45,489)
+retention_7: observed difference -0.820 pp -> about 35,349 players per group (we had 44,700 and 45,489)
+
+============================================================
+6. CHARTS
+============================================================
+Saved retention_by_version.png
+Saved gamerounds_distribution.png
