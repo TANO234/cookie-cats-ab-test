@@ -48,7 +48,13 @@ The IQR rule flagged 5,704 players (6.32%) above 189 rounds. The largest single 
 | 1-day retention | -0.591 pp | about 111,191 | 44,700 / 45,489 |
 | 7-day retention | -0.820 pp | about 35,349 | 44,700 / 45,489 |
 
-Charts: `retention_by_version.png` and `gamerounds_distribution.png`.
+### Charts
+
+![Retention by version with 95% error bars](retention_by_version.png)
+
+![Distribution of game rounds by version](gamerounds_distribution.png)
+
+The game rounds chart is clipped at the 99th percentile for display only; the tests use all the data.
 
 ## Recommendation
 Keep the gate at level 30. 7-day retention is lower with the gate at level 40, and the confidence interval excludes zero. Nothing in the data shows an upside to moving it, and 1-day retention and game rounds show no clear change either way. Do not ship the level 40 change on this evidence.
